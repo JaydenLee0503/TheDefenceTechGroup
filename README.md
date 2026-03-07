@@ -2,6 +2,10 @@
 
 This repository now includes a complete ESP32 security camera sketch in `esp32_security_camera.ino` plus a `platformio.ini` for PlatformIO users.
 
+It also includes:
+- `first_project.py` for reading the ESP32 MJPEG stream with OpenCV and optional MediaPipe pose detection
+- `web_app.py` for viewing the same camera stream in a browser
+
 ## Architecture
 
 - The ESP32 camera is initialized with board-specific pin maps.
@@ -66,6 +70,12 @@ Included with the ESP32 core:
 - `esp_camera.h`
 - `esp_http_server.h`
 
+Python side:
+- `flask`
+- `mediapipe`
+- `opencv-python`
+- `pyserial`
+
 ## Upload Steps
 
 ### Arduino IDE
@@ -90,10 +100,53 @@ Included with the ESP32 core:
    - `pio device monitor -b 115200`
 6. For AI-Thinker hardware, use `esp32cam_ai_thinker`.
 
+## Python Camera Client
+
+After the ESP32 prints its IP address and stream URL, install the Python dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Run the OpenCV + MediaPipe client against the ESP32 stream:
+
+```bash
+python first_project.py --stream-url http://192.168.1.50/stream
+```
+
+Optional serial output:
+
+```bash
+python first_project.py --stream-url http://192.168.1.50/stream --serial-port COM4
+```
+
+Notes:
+- Replace `192.168.1.50` with the actual IP shown by the ESP32 on Serial Monitor.
+- On Linux, the serial port will usually look like `/dev/ttyACM0` or `/dev/ttyUSB0`.
+- If `mediapipe` is not installed, the script still runs motion detection and skips pose detection.
+
+## Web App Viewer
+
+Start the browser viewer:
+
+```bash
+python web_app.py
+```
+
+Then open:
+
+```text
+http://localhost:5000
+```
+
+The page lets you enter the ESP32 stream URL and displays the live feed directly from `/stream`.
+
 ## Troubleshooting
 
 - If the board boots but servos twitch or the ESP32 resets, the servo power supply is inadequate or the grounds are not common.
 - If the stream fails to load, confirm the ESP32 printed an IP address and that your phone or computer is on the same network.
+- If `first_project.py` cannot open the stream, paste the exact `/stream` URL into a browser first and confirm it loads there.
+- If the web app page loads but the camera area stays blank, verify the browser can reach the ESP32 stream URL directly.
 - If potentiometer values jump or stick on AI-Thinker ESP32-CAM, that is expected from ADC2 while Wi-Fi is active; switch boards or use an external ADC.
 - If the camera init fails, re-check the selected board profile and camera wiring.
 - If flashing fails on AI-Thinker with peripherals attached, disconnect anything on strapping-sensitive GPIOs during upload.
