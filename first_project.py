@@ -16,6 +16,7 @@ from picamera2 import Picamera2
 # -----------------------------------------
 # 1. Initialize Camera
 # -----------------------------------------
+
 print("[INFO] Starting camera...")
 picam = Picamera2()
 picam.configure(picam.create_preview_configuration(main={"size": (640, 480)}))
